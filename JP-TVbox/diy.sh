@@ -64,3 +64,4 @@ cargo install bpf-linker --version "$BPF_LINKER_VERSION" --locked
 sudo ln -sf "$HOME/.cargo/bin/bpf-linker" /usr/local/bin/
 
 # Clean packages
+rm -rf clone
