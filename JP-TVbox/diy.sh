@@ -62,3 +62,5 @@ rustup toolchain install "$NIGHTLY_TC" --profile minimal --component rust-src --
 . "$HONK_SRC/.github/ci/pins.env"
 cargo install bpf-linker --version "$BPF_LINKER_VERSION" --locked
 sudo ln -sf "$HOME/.cargo/bin/bpf-linker" /usr/local/bin/
+
+# Clean packages
