@@ -39,7 +39,7 @@ git clone --depth=1 --branch "$HONK_TAG" \
 # honk 编译宿主工具链：build.sh 要求 cargo/rustc/rustup 在 PATH 里，
 # 且 honk 锁定的 stable + nightly 两套 Rust 工具链和 bpf-linker 已装好
 sudo apt-get update
-sudo apt-get install -y cmake clang llvm libclang-dev pkg-config
+sudo apt-get install -y cmake clang llvm libclang-dev pkg-config zstd
 
 if ! command -v rustup >/dev/null 2>&1; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
@@ -57,11 +57,16 @@ rustup toolchain install "$STABLE_TC" --profile minimal
 rustup target add aarch64-unknown-linux-musl --toolchain "$STABLE_TC"
 rustup toolchain install "$NIGHTLY_TC" --profile minimal --component rust-src --component llvm-tools
 
-# bpf-linker 版本由 honk 仓库锁定
+# bpf-linker 版本由 honk 仓库锁定；用官方预编译二进制，不要 cargo install 源码编译
+# （源码编译依赖特定版本的系统 LLVM，runner 上很容易对不上而失败）
 # shellcheck disable=SC1091
 . "$HONK_SRC/.github/ci/pins.env"
-cargo install bpf-linker --version "$BPF_LINKER_VERSION" --locked
-sudo ln -sf "$HOME/.cargo/bin/bpf-linker" /usr/local/bin/
+curl -fsSL "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst" \
+  -o /tmp/bpf-linker.tar.zst
+mkdir -p /tmp/bpf-linker
+tar -xpf /tmp/bpf-linker.tar.zst -C /tmp/bpf-linker
+sudo install -m 0755 "$(find /tmp/bpf-linker -name bpf-linker -type f | head -n 1)" /usr/local/bin/bpf-linker
+bpf-linker --version
 
 # Clean packages
 rm -rf clone
