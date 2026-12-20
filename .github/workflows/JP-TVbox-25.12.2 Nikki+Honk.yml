@@ -1,4 +1,4 @@
-name: 25.12.2 nikki+honk
+name: JP-TVbox-25.12.2 Nikki+Honk
 
 on:
   workflow_dispatch:
