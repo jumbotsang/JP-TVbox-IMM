@@ -12,18 +12,23 @@ git clone -b main https://github.com/ophub/luci-app-amlogic.git package/luci-app
 
 # AdGuardHome: 工作目录改到持久 overlay，重启不丢查询日志/统计/过滤器
 # 核心包默认 work_dir 是 /var/lib/adguardhome，/var -> /tmp 在内存里，重启即清空
-ADG_CONFIG="feeds/packages/net/adguardhome/files/adguardhome.config"
-if [ ! -f "$ADG_CONFIG" ]; then
-  echo "ERROR: $ADG_CONFIG not found, adguardhome package path changed?"
+# 注意包内默认配置文件叫 adguardhome.conf（不是 .config），默认值也可能写在 init 脚本里，两个都改
+ADG_DIR="feeds/packages/net/adguardhome/files"
+if [ ! -d "$ADG_DIR" ]; then
+  echo "ERROR: $ADG_DIR not found"
+  ls feeds/packages/net/ | grep -i adguard || true
   exit 1
 fi
-sed -i "s|/var/lib/adguardhome|/etc/adguardhome/work|g" "$ADG_CONFIG"
-# 自检：没改中就立刻失败，不要编完刷机才发现日志还是丢
-if ! grep -q "/etc/adguardhome/work" "$ADG_CONFIG"; then
-  echo "ERROR: adguardhome work_dir patch did not apply, check $ADG_CONFIG"
+for f in "$ADG_DIR/adguardhome.conf" "$ADG_DIR/adguardhome.init"; do
+  [ -f "$f" ] && sed -i "s|/var/lib/adguardhome|/etc/adguardhome/work|g; s|/var/adguardhome|/etc/adguardhome/work|g" "$f"
+done
+# 自检：没改中就立刻失败，并把包内文件列表打出来方便排查
+if ! grep -rq "/etc/adguardhome/work" "$ADG_DIR"; then
+  echo "ERROR: adguardhome work_dir patch did not apply"
+  ls -la "$ADG_DIR"
   exit 1
 fi
-grep -n "work" "$ADG_CONFIG"
+grep -rn "adguardhome/work" "$ADG_DIR"
 echo "adguardhome work_dir patch OK"
 
 # Clean packages
