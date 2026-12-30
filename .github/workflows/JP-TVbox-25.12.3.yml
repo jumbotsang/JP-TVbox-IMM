@@ -1,11 +1,11 @@
-name: JP-TVbox-25.12.2
+name: JP-TVbox-25.12.3
 
 on:
   workflow_dispatch:
 
 env:
   REPO_URL: https://github.com/immortalwrt/immortalwrt
-  REPO_BRANCH: v25.12.2
+  REPO_BRANCH: v25.12.3
   CONFIG_FILE: JP-TVbox/.config
   DIY_SH: JP-TVbox/diy.sh
   FILES: JP-TVbox/files
