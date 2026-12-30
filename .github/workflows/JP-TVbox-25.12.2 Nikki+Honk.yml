@@ -5,7 +5,7 @@ on:
 
 env:
   REPO_URL: https://github.com/immortalwrt/immortalwrt
-  REPO_BRANCH: v25.12.2
+  REPO_BRANCH: v25.12.3
   CONFIG_FILE: JP-TVbox/honk.config
   DIY_SH: JP-TVbox/diy-honk.sh
   FILES: JP-TVbox/files
